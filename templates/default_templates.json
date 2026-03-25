@@ -1,0 +1,21 @@
+[
+  {
+    "name": "qa_basic",
+    "template_text": "请根据下面内容直接回答，只输出答案：\n{input_text}",
+    "description": "基础问答模板，强调简洁和直接输出答案。",
+    "created_at": "2026-03-25T00:00:00"
+  },
+  {
+    "name": "qa_step_by_step",
+    "template_text": "请分步骤理解问题并回答：\n问题：{input_text}\n请先分析，再输出最终答案。",
+    "description": "分步骤回答模板，适合观察详细提示词对输出形式的影响。",
+    "created_at": "2026-03-25T00:00:00"
+  },
+  {
+    "name": "qa_keyword_focus",
+    "template_text": "请先提取关键词，再根据内容作答：\n类别：{category}\n输入：{input_text}",
+    "description": "关键词优先模板，适合观察结构化提示词效果。",
+    "created_at": "2026-03-25T00:00:00"
+  }
+]
+

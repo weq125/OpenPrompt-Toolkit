@@ -1,0 +1,12 @@
+id,input_text,expected_output,category
+1,1 + 1 等于多少？,2,math
+2,3 * 4 的结果是什么？,12,math
+3,法国的首都是哪里？,Paris,fact
+4,中国的首都是哪里？,北京,fact
+5,Python 是什么？,一种编程语言,fact
+6,苹果通常是什么颜色？,红色,fact
+7,地球有几颗天然卫星？,1,fact
+8,猫属于什么动物？,哺乳动物,biology
+9,Translate to Chinese: hello,你好,translation
+10,请总结：机器学习是让计算机从数据中学习规律的方法。,机器学习是让计算机从数据中学习规律的方法。,summary
+
