@@ -6,9 +6,11 @@ from pathlib import Path
 
 from config.settings import DEFAULT_TEMPLATE_FILE, ensure_project_dirs
 from src.cleaner import clean_dataset_file
+from src.analyzer import analyze_file, format_analysis_report
 from src.comparator import compare_result_files
 from src.evaluator import evaluate_result_file
 from src.runner import run_experiment
+from src.sampler import sample_dataset_file
 from src.template_manager import TemplateManager
 from src.utils import (
     console,
@@ -65,6 +67,22 @@ def build_parser() -> argparse.ArgumentParser:
     compare_parser = subparsers.add_parser("compare", help="比较两个实验结果文件。")
     compare_parser.add_argument("--a", required=True, type=Path, help="实验结果文件 A。")
     compare_parser.add_argument("--b", required=True, type=Path, help="实验结果文件 B。")
+
+    analyze_parser = subparsers.add_parser("analyze", help="分析数据集或实验结果质量。")
+    analyze_parser.add_argument("--input", required=True, type=Path, help="输入文件路径，支持 CSV 或 JSON。")
+    analyze_parser.add_argument("--kind", default="auto", choices=["auto", "dataset", "results"], help="分析类型。")
+    analyze_parser.add_argument("--report", type=Path, help="可选 JSON 报告输出路径。")
+
+    sample_parser = subparsers.add_parser("sample", help="从数据集中抽样生成新的 CSV/JSON 文件。")
+    sample_parser.add_argument("--input", required=True, type=Path, help="输入数据集路径。")
+    sample_parser.add_argument("--output", required=True, type=Path, help="抽样结果输出路径。")
+    sample_parser.add_argument("--mode", default="random", choices=["random", "stratified", "balanced"], help="抽样模式。")
+    sample_parser.add_argument("--size", default=0, type=int, help="随机抽样行数。")
+    sample_parser.add_argument("--fraction", type=float, help="随机抽样比例。")
+    sample_parser.add_argument("--label-column", help="分层抽样使用的标签列。")
+    sample_parser.add_argument("--per-label", default=1, type=int, help="每个标签抽取的行数。")
+    sample_parser.add_argument("--seed", type=int, help="随机种子。")
+    sample_parser.add_argument("--allow-smaller", action="store_true", help="允许小类别返回少于 per-label 的行数。")
 
     return parser
 
@@ -134,6 +152,32 @@ def handle_compare(args: argparse.Namespace) -> None:
     print_comparison_summary(comparison)
 
 
+def handle_analyze(args: argparse.Namespace) -> None:
+    """执行数据质量分析命令。"""
+    report = analyze_file(input_path=args.input, kind=args.kind, report_path=args.report)
+    console.print(format_analysis_report(report))
+    if args.report is not None:
+        console.print(f"分析报告已保存到：{args.report}")
+
+
+def handle_sample(args: argparse.Namespace) -> None:
+    """执行数据抽样命令。"""
+    summary = sample_dataset_file(
+        input_path=args.input,
+        output_path=args.output,
+        mode=args.mode,
+        size=args.size,
+        fraction=args.fraction,
+        label_column=args.label_column,
+        per_label=args.per_label,
+        seed=args.seed,
+        allow_smaller=args.allow_smaller,
+    )
+    console.print(f"抽样完成，输出文件：{args.output}")
+    for key, value in summary.items():
+        console.print(f"- {key}: {value}")
+
+
 def main() -> int:
     """程序入口。"""
     ensure_project_dirs()
@@ -151,6 +195,10 @@ def main() -> int:
             handle_evaluate(args)
         elif args.command == "compare":
             handle_compare(args)
+        elif args.command == "analyze":
+            handle_analyze(args)
+        elif args.command == "sample":
+            handle_sample(args)
         else:
             parser.error(f"未知命令：{args.command}")
     except Exception as exc:
